@@ -1,0 +1,179 @@
+package com.novabubble
+
+import android.app.Activity
+import android.content.ComponentName
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+
+class MainActivity : Activity() {
+    private val prefs by lazy { getSharedPreferences("nova_bubble", MODE_PRIVATE) }
+    private lateinit var status: TextView
+    private lateinit var macroList: TextView
+    private lateinit var xInput: EditText
+    private lateinit var yInput: EditText
+    private lateinit var delayInput: EditText
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val scroll = ScrollView(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(28), dp(20), dp(28))
+            setBackgroundColor(Color.rgb(14, 19, 35))
+            fitsSystemWindows = true
+        }
+        scroll.addView(root)
+        setContentView(scroll)
+
+        root.addView(label("NOVA BUBBLE", 27f, Color.WHITE, true))
+        root.addView(label("Controle flutuante e macros", 15f, Color.LTGRAY))
+        status = label("", 14f, Color.rgb(150, 210, 255))
+        root.addView(status, params(16))
+
+        root.addView(button("1. Permitir sobreposição") {
+            if (!Settings.canDrawOverlays(this)) {
+                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName)))
+            } else toast("Permissão de sobreposição já ativa.")
+        }, params(12))
+
+        root.addView(button("2. Ativar Acessibilidade") {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }, params(8))
+
+        root.addView(button("Iniciar bolha") {
+            if (!Settings.canDrawOverlays(this)) {
+                toast("Conceda primeiro a permissão de sobreposição.")
+                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName)))
+            } else {
+                val i = Intent(this, BubbleService::class.java).setAction(BubbleService.ACTION_START)
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+                toast("Solicitação para iniciar a bolha enviada.")
+            }
+        }, params(16))
+
+        root.addView(button("Parar bolha") {
+            startService(Intent(this, BubbleService::class.java).setAction(BubbleService.ACTION_STOP))
+        }, params(8))
+
+        root.addView(label("EDITOR DE MACROS", 18f, Color.WHITE, true), params(26))
+        root.addView(label("Cadastre coordenadas X/Y da tela e o intervalo entre toques.", 13f, Color.LTGRAY))
+        xInput = field("Coordenada X", "500")
+        yInput = field("Coordenada Y", "900")
+        delayInput = field("Intervalo após o toque (ms)", "500")
+        root.addView(xInput, params(10))
+        root.addView(yInput, params(8))
+        root.addView(delayInput, params(8))
+
+        root.addView(button("Adicionar toque à macro") {
+            val x = xInput.text.toString().toIntOrNull()
+            val y = yInput.text.toString().toIntOrNull()
+            val delay = delayInput.text.toString().toLongOrNull()
+            if (x == null || y == null || delay == null || x < 0 || y < 0 || delay < 0) {
+                toast("Informe X, Y e intervalo válidos.")
+            } else {
+                val old = prefs.getString("steps", "").orEmpty()
+                val entry = "$" + "x,$" + "y,$" + "delay"
+                prefs.edit().putString("steps", listOf(old, entry).filter { it.isNotBlank() }.joinToString(";")).apply()
+                refreshMacroList()
+                toast("Toque adicionado.")
+            }
+        }, params(12))
+
+        macroList = label("", 13f, Color.LTGRAY)
+        root.addView(macroList, params(10))
+        refreshMacroList()
+
+        root.addView(button("Reproduzir macro") {
+            if (!isAccessibilityEnabled()) {
+                toast("Ative Nova Bubble nas configurações de Acessibilidade.")
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            } else {
+                val raw = prefs.getString("steps", "").orEmpty()
+                val steps = raw.split(";").mapNotNull { item ->
+                    val p = item.split(",")
+                    if (p.size != 3) null else {
+                        val x = p[0].toFloatOrNull()
+                        val y = p[1].toFloatOrNull()
+                        val d = p[2].toLongOrNull()
+                        if (x == null || y == null || d == null) null else TapStep(x, y, d)
+                    }
+                }
+                val service = TapAccessibilityService.instance
+                if (steps.isEmpty()) toast("Adicione pelo menos um toque.")
+                else if (service == null) toast("O serviço ainda não conectou. Desative e ative novamente.")
+                else { service.playMacro(steps); toast("Reprodução iniciada.") }
+            }
+        }, params(14))
+
+        root.addView(button("Apagar macro") {
+            prefs.edit().remove("steps").apply()
+            refreshMacroList()
+            toast("Macro apagada.")
+        }, params(8))
+
+        root.addView(label("A reprodução exige ativação manual do serviço de Acessibilidade. Alguns jogos podem proibir automação.", 12f, Color.GRAY), params(22))
+    }
+
+    private fun isAccessibilityEnabled(): Boolean {
+        val expected = ComponentName(this, TapAccessibilityService::class.java).flattenToString()
+        val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
+        return enabled.split(':').any { it.equals(expected, ignoreCase = true) }
+    }
+
+    private fun refreshStatus() {
+        val overlay = if (Settings.canDrawOverlays(this)) "Autorizada" else "Pendente"
+        val access = if (isAccessibilityEnabled()) "Ativa" else "Pendente"
+        status.text = "Sobreposição: " + overlay + "\nAcessibilidade: " + access
+    }
+
+    private fun refreshMacroList() {
+        if (!::macroList.isInitialized) return
+        val steps = prefs.getString("steps", "").orEmpty().split(";").filter { it.isNotBlank() }
+        macroList.text = if (steps.isEmpty()) "Nenhum toque cadastrado." else
+            "Toques cadastrados (" + steps.size + "):\n" +
+                steps.mapIndexed { index, value -> (index + 1).toString() + ". " + value }.joinToString("\n")
+    }
+
+    override fun onResume() { super.onResume(); if (::status.isInitialized) refreshStatus() }
+
+    private fun field(hintValue: String, value: String) = EditText(this).apply {
+        hint = hintValue
+        setHintTextColor(Color.GRAY)
+        setTextColor(Color.WHITE)
+        setSingleLine(true)
+        setText(value)
+        setPadding(dp(12), dp(10), dp(12), dp(10))
+        setBackgroundColor(Color.rgb(34, 42, 63))
+    }
+
+    private fun label(value: String, size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
+        text = value
+        textSize = size
+        setTextColor(color)
+        if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+    }
+
+    private fun button(value: String, action: () -> Unit) = Button(this).apply {
+        text = value
+        isAllCaps = false
+        setOnClickListener { action() }
+    }
+
+    private fun params(top: Int) = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+    ).apply { topMargin = dp(top) }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private fun toast(value: String) = Toast.makeText(this, value, Toast.LENGTH_SHORT).show()
+}
