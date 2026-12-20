@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
+import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -67,8 +68,19 @@ class MainActivity : Activity() {
             startService(Intent(this, BubbleService::class.java).setAction(BubbleService.ACTION_STOP))
         }, params(8))
 
+        root.addView(label("CAPTURA VISUAL", 18f, Color.WHITE, true), params(24))
+        root.addView(label("Permita a captura para preparar o reconhecimento visual. A imagem fica somente na memória do aparelho e não é enviada.", 13f, Color.LTGRAY), params(4))
+        root.addView(button("Iniciar captura da tela") {
+            val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+            @Suppress("DEPRECATION")
+            startActivityForResult(manager.createScreenCaptureIntent(), REQUEST_SCREEN_CAPTURE)
+        }, params(10))
+        root.addView(button("Parar captura da tela") {
+            startService(Intent(this, ScreenCaptureService::class.java).setAction(ScreenCaptureService.ACTION_STOP))
+        }, params(8))
+
         root.addView(label("PERFIL FISCH", 18f, Color.WHITE, true), params(26))
-        root.addView(label("Preferências inspiradas nas opções públicas do Asphalt Launcher. Nesta versão, elas ficam salvas; o motor de reconhecimento e automação do Fisch será implementado em etapas separadas.", 13f, Color.LTGRAY))
+        root.addView(label("Preferências inspiradas nas opções públicas do Asphalt Launcher. Nesta versão, elas ficam salvas; o reconhecimento do minigame será implementado em uma etapa separada.", 13f, Color.LTGRAY))
         addSwitch(root, "Auto shake", "auto_shake", true)
         addSwitch(root, "Auto reel", "auto_reel", true)
         addSwitch(root, "Auto cast", "auto_cast", true)
@@ -111,16 +123,7 @@ class MainActivity : Activity() {
                 toast("Ative Nova Bubble nas configurações de Acessibilidade.")
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             } else {
-                val raw = prefs.getString("steps", "").orEmpty()
-                val steps = raw.split(";").mapNotNull { item ->
-                    val p = item.split(",")
-                    if (p.size != 3) null else {
-                        val x = p[0].toFloatOrNull()
-                        val y = p[1].toFloatOrNull()
-                        val d = p[2].toLongOrNull()
-                        if (x == null || y == null || d == null) null else TapStep(x, y, d)
-                    }
-                }
+                val steps = parseSteps()
                 val service = TapAccessibilityService.instance
                 if (steps.isEmpty()) toast("Adicione pelo menos um toque.")
                 else if (service == null) toast("O serviço ainda não conectou. Desative e ative novamente.")
@@ -137,6 +140,33 @@ class MainActivity : Activity() {
         root.addView(label("A reprodução exige ativação manual do serviço de Acessibilidade. Alguns jogos podem proibir automação.", 12f, Color.GRAY), params(22))
     }
 
+    @Deprecated("Deprecated in Android, retained for compatibility with the screen-capture consent flow")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_SCREEN_CAPTURE) return
+        if (resultCode != RESULT_OK || data == null) {
+            toast("Captura não autorizada.")
+            return
+        }
+        val serviceIntent = Intent(this, ScreenCaptureService::class.java).apply {
+            action = ScreenCaptureService.ACTION_START
+            putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode)
+            putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data)
+        }
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(serviceIntent) else startService(serviceIntent)
+        toast("Permissão recebida. Iniciando captura local.")
+    }
+
+    private fun parseSteps(): List<TapStep> = prefs.getString("steps", "").orEmpty().split(";").mapNotNull { item ->
+        val p = item.split(",")
+        if (p.size != 3) null else {
+            val x = p[0].toFloatOrNull()
+            val y = p[1].toFloatOrNull()
+            val d = p[2].toLongOrNull()
+            if (x == null || y == null || d == null) null else TapStep(x, y, d)
+        }
+    }
+
     private fun addSwitch(root: LinearLayout, title: String, key: String, defaultValue: Boolean) {
         val control = Switch(this).apply {
             text = title
@@ -144,9 +174,7 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             isChecked = prefs.getBoolean(key, defaultValue)
             setPadding(dp(4), dp(8), dp(4), dp(8))
-            setOnCheckedChangeListener { _, checked ->
-                prefs.edit().putBoolean(key, checked).apply()
-            }
+            setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean(key, checked).apply() }
         }
         root.addView(control, params(2))
     }
@@ -202,4 +230,6 @@ class MainActivity : Activity() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun toast(value: String) = Toast.makeText(this, value, Toast.LENGTH_SHORT).show()
+
+    companion object { private const val REQUEST_SCREEN_CAPTURE = 4201 }
 }
