@@ -128,6 +128,9 @@ class ScreenCaptureService : Service() {
                         putExtra(EXTRA_ANALYSIS_MESSAGE, analysis.message)
                         putExtra(EXTRA_MOTION_PERCENT, analysis.motionPercent)
                         putExtra(EXTRA_CENTER_MOTION_PERCENT, analysis.centerMotionPercent)
+                        putExtra(EXTRA_POSSIBLE_BAR, analysis.possibleBar)
+                        putExtra(EXTRA_BAR_WIDTH_PERCENT, analysis.barWidthPercent)
+                        putExtra(EXTRA_PROGRESS_COLOR_PERCENT, analysis.progressColorPercent)
                     })
                 }
             } catch (_: Exception) {
@@ -185,6 +188,9 @@ class ScreenCaptureService : Service() {
         const val EXTRA_ANALYSIS_MESSAGE = "analysis_message"
         const val EXTRA_MOTION_PERCENT = "motion_percent"
         const val EXTRA_CENTER_MOTION_PERCENT = "center_motion_percent"
+        const val EXTRA_POSSIBLE_BAR = "possible_bar"
+        const val EXTRA_BAR_WIDTH_PERCENT = "bar_width_percent"
+        const val EXTRA_PROGRESS_COLOR_PERCENT = "progress_color_percent"
         const val EXTRA_RESULT_CODE = "capture_result_code"
         const val EXTRA_RESULT_DATA = "capture_result_data"
         private const val CHANNEL_ID = "nova_bubble_capture"
