@@ -223,7 +223,10 @@ class MainActivity : Activity() {
         if (!analysisReceiverRegistered) {
             val filter = IntentFilter(ScreenCaptureService.ACTION_ANALYSIS_UPDATE)
             if (Build.VERSION.SDK_INT >= 33) registerReceiver(analysisReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-            else @Suppress("DEPRECATION") registerReceiver(analysisReceiver, filter)
+            else {
+                @Suppress("DEPRECATION")
+                registerReceiver(analysisReceiver, filter)
+            }
             analysisReceiverRegistered = true
         }
     }
