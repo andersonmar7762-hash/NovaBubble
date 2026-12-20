@@ -34,7 +34,7 @@ Fontes de referência:
 - [x] Preferências Fisch persistidas localmente (auto shake/reel/cast, câmera, equipar vara, ignorar minigames, detecção de vara, tempo manual).
 - [x] Editor básico de macros por coordenadas X/Y e intervalo.
 - [x] Dock compacto expansível com iniciar/parar/Vara/Configurações/Fechar; iniciar e parar controlam a macro cadastrada.
-- [ ] Fluxo de captura MediaProjection com consentimento explícito.
+- [x] Fluxo de captura MediaProjection com consentimento explícito; frames RGBA mantidos somente em memória local, sem gravação ou envio.
 - [ ] Pipeline local de visão computacional para localizar SHAKE e a área do minigame de pesca.
 - [ ] Leitura/identificação da vara e confirmação do resultado; perfil Default e perfis personalizados.
 - [ ] Temporização automática/manual do arremesso e ajuste de duração/atraso.
