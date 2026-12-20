@@ -35,7 +35,7 @@ Fontes de referência:
 - [x] Editor básico de macros por coordenadas X/Y e intervalo.
 - [x] Dock compacto expansível com iniciar/parar/Vara/Configurações/Fechar; iniciar e parar controlam a macro cadastrada.
 - [x] Fluxo de captura MediaProjection com consentimento explícito; frames RGBA mantidos somente em memória local, sem gravação ou envio.
-- [x] Primeira camada local de análise visual: compara frames em baixa resolução e indica estabilidade/movimento geral ou central; ainda não reconhece SHAKE nem confirma minigame.
+- [x] Análise visual inicial orientada pelas referências da barra de pesca: procura uma faixa horizontal clara na metade inferior, estima sua largura e mede pixels verdes/ciano como possível pista de progresso; também acompanha movimento geral/central. É apenas um candidato visual, ainda sem identificação confiável do marcador do peixe nem confirmação definitiva do minigame.
 - [ ] Leitura/identificação da vara e confirmação do resultado; perfil Default e perfis personalizados.
 - [ ] Temporização automática/manual do arremesso e ajuste de duração/atraso.
 - [ ] Regras configuráveis por raridade e recuperação de travamentos após período sem progresso.
@@ -45,7 +45,7 @@ Fontes de referência:
 ## Ordem recomendada de implementação
 1. Melhorar a bolha atual para virar um dock compacto com ações reais e controles de parar sempre acessíveis.
 2. Implementar captura de tela por MediaProjection, com autorização do Android e processamento somente local.
-3. Criar uma camada de análise visual desacoplada da interface, primeiro com detecção e indicação visual, sem executar toques.
+3. Calibrar a análise visual com as referências da barra de pesca: localizar faixa, marcador móvel e progresso, primeiro apenas indicando resultados sem executar toques.
 4. Validar detecção em diferentes condições de brilho, escala e resolução; só depois conectar ações automáticas opcionais.
 5. Implementar perfis de vara, temporização, regras por raridade e recuperação com limites de segurança.
 6. Testar o dock e os controles no aparelho-alvo.
