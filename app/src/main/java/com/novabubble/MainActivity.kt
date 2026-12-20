@@ -1,8 +1,11 @@
 package com.novabubble
 
 import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Color
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
@@ -21,6 +24,19 @@ import android.widget.Toast
 class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("nova_bubble", MODE_PRIVATE) }
     private lateinit var status: TextView
+    private lateinit var captureStatus: TextView
+    private var analysisReceiverRegistered = false
+    private val analysisReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != ScreenCaptureService.ACTION_ANALYSIS_UPDATE) return
+            val message = intent.getStringExtra(ScreenCaptureService.EXTRA_ANALYSIS_MESSAGE).orEmpty()
+            val motion = intent.getIntExtra(ScreenCaptureService.EXTRA_MOTION_PERCENT, 0)
+            val center = intent.getIntExtra(ScreenCaptureService.EXTRA_CENTER_MOTION_PERCENT, 0)
+            if (::captureStatus.isInitialized) {
+                captureStatus.text = "$message\\nMovimento geral: $motion% | centro: $center%"
+            }
+        }
+    }
     private lateinit var macroList: TextView
     private lateinit var xInput: EditText
     private lateinit var yInput: EditText
@@ -78,6 +94,8 @@ class MainActivity : Activity() {
         root.addView(button("Parar captura da tela") {
             startService(Intent(this, ScreenCaptureService::class.java).setAction(ScreenCaptureService.ACTION_STOP))
         }, params(8))
+        captureStatus = label("Análise visual: aguardando captura.", 13f, Color.rgb(150, 210, 255))
+        root.addView(captureStatus, params(8))
 
         root.addView(label("PERFIL FISCH", 18f, Color.WHITE, true), params(26))
         root.addView(label("Preferências inspiradas nas opções públicas do Asphalt Launcher. Nesta versão, elas ficam salvas; o reconhecimento do minigame será implementado em uma etapa separada.", 13f, Color.LTGRAY))
@@ -199,7 +217,24 @@ class MainActivity : Activity() {
                 steps.mapIndexed { index, value -> (index + 1).toString() + ". " + value }.joinToString("\n")
     }
 
-    override fun onResume() { super.onResume(); if (::status.isInitialized) refreshStatus() }
+    override fun onResume() {
+        super.onResume()
+        if (::status.isInitialized) refreshStatus()
+        if (!analysisReceiverRegistered) {
+            val filter = IntentFilter(ScreenCaptureService.ACTION_ANALYSIS_UPDATE)
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(analysisReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            else @Suppress("DEPRECATION") registerReceiver(analysisReceiver, filter)
+            analysisReceiverRegistered = true
+        }
+    }
+
+    override fun onPause() {
+        if (analysisReceiverRegistered) {
+            unregisterReceiver(analysisReceiver)
+            analysisReceiverRegistered = false
+        }
+        super.onPause()
+    }
 
     private fun field(hintValue: String, value: String) = EditText(this).apply {
         hint = hintValue
