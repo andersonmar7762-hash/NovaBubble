@@ -32,6 +32,7 @@ class ScreenCaptureService : Service() {
     private var imageReader: ImageReader? = null
     private var workerThread: HandlerThread? = null
     private var worker: Handler? = null
+    private val visualAnalyzer = FischVisualAnalyzer()
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -116,6 +117,13 @@ class ScreenCaptureService : Service() {
                     latestFrame?.recycle()
                     latestFrame = frame
                 }
+                val analysis = visualAnalyzer.analyze(frame)
+                sendBroadcast(Intent(ACTION_ANALYSIS_UPDATE).apply {
+                    setPackage(packageName)
+                    putExtra(EXTRA_ANALYSIS_MESSAGE, analysis.message)
+                    putExtra(EXTRA_MOTION_PERCENT, analysis.motionPercent)
+                    putExtra(EXTRA_CENTER_MOTION_PERCENT, analysis.centerMotionPercent)
+                })
             } catch (_: Exception) {
                 // Um frame inválido é descartado; a captura continua.
             } finally {
@@ -139,6 +147,7 @@ class ScreenCaptureService : Service() {
     }
 
     private fun stopCapture() {
+        visualAnalyzer.reset()
         try { virtualDisplay?.release() } catch (_: Exception) {}
         virtualDisplay = null
         try { imageReader?.setOnImageAvailableListener(null, null) } catch (_: Exception) {}
@@ -165,6 +174,10 @@ class ScreenCaptureService : Service() {
     companion object {
         const val ACTION_START = "com.novabubble.capture.START"
         const val ACTION_STOP = "com.novabubble.capture.STOP"
+        const val ACTION_ANALYSIS_UPDATE = "com.novabubble.capture.ANALYSIS_UPDATE"
+        const val EXTRA_ANALYSIS_MESSAGE = "analysis_message"
+        const val EXTRA_MOTION_PERCENT = "motion_percent"
+        const val EXTRA_CENTER_MOTION_PERCENT = "center_motion_percent"
         const val EXTRA_RESULT_CODE = "capture_result_code"
         const val EXTRA_RESULT_DATA = "capture_result_data"
         private const val CHANNEL_ID = "nova_bubble_capture"
