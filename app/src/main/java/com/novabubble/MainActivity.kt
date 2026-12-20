@@ -13,6 +13,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 
@@ -65,6 +66,17 @@ class MainActivity : Activity() {
         root.addView(button("Parar bolha") {
             startService(Intent(this, BubbleService::class.java).setAction(BubbleService.ACTION_STOP))
         }, params(8))
+
+        root.addView(label("PERFIL FISCH", 18f, Color.WHITE, true), params(26))
+        root.addView(label("Preferências inspiradas nas opções públicas do Asphalt Launcher. Nesta versão, elas ficam salvas; o motor de reconhecimento e automação do Fisch será implementado em etapas separadas.", 13f, Color.LTGRAY))
+        addSwitch(root, "Auto shake", "auto_shake", true)
+        addSwitch(root, "Auto reel", "auto_reel", true)
+        addSwitch(root, "Auto cast", "auto_cast", true)
+        addSwitch(root, "Modo câmera", "camera_mode", false)
+        addSwitch(root, "Equipar vara automaticamente", "auto_equip_rod", false)
+        addSwitch(root, "Ignorar minigames", "ignore_minigames", false)
+        addSwitch(root, "Detectar vara automaticamente", "auto_detect_rod", true)
+        addSwitch(root, "Tempo de arremesso manual", "manual_cast_timing", false)
 
         root.addView(label("EDITOR DE MACROS", 18f, Color.WHITE, true), params(26))
         root.addView(label("Cadastre coordenadas X/Y da tela e o intervalo entre toques.", 13f, Color.LTGRAY))
@@ -123,6 +135,20 @@ class MainActivity : Activity() {
         }, params(8))
 
         root.addView(label("A reprodução exige ativação manual do serviço de Acessibilidade. Alguns jogos podem proibir automação.", 12f, Color.GRAY), params(22))
+    }
+
+    private fun addSwitch(root: LinearLayout, title: String, key: String, defaultValue: Boolean) {
+        val control = Switch(this).apply {
+            text = title
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            isChecked = prefs.getBoolean(key, defaultValue)
+            setPadding(dp(4), dp(8), dp(4), dp(8))
+            setOnCheckedChangeListener { _, checked ->
+                prefs.edit().putBoolean(key, checked).apply()
+            }
+        }
+        root.addView(control, params(2))
     }
 
     private fun isAccessibilityEnabled(): Boolean {
