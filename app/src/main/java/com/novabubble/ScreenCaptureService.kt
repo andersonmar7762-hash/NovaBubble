@@ -18,6 +18,7 @@ import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.SystemClock
 import android.os.IBinder
 import android.util.DisplayMetrics
 import android.view.WindowManager
@@ -33,6 +34,7 @@ class ScreenCaptureService : Service() {
     private var workerThread: HandlerThread? = null
     private var worker: Handler? = null
     private val visualAnalyzer = FischVisualAnalyzer()
+    private var lastAnalysisAt = 0L
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -117,13 +119,17 @@ class ScreenCaptureService : Service() {
                     latestFrame?.recycle()
                     latestFrame = frame
                 }
-                val analysis = visualAnalyzer.analyze(frame)
-                sendBroadcast(Intent(ACTION_ANALYSIS_UPDATE).apply {
-                    setPackage(packageName)
-                    putExtra(EXTRA_ANALYSIS_MESSAGE, analysis.message)
-                    putExtra(EXTRA_MOTION_PERCENT, analysis.motionPercent)
-                    putExtra(EXTRA_CENTER_MOTION_PERCENT, analysis.centerMotionPercent)
-                })
+                val now = SystemClock.elapsedRealtime()
+                if (now - lastAnalysisAt >= 300L) {
+                    lastAnalysisAt = now
+                    val analysis = visualAnalyzer.analyze(frame)
+                    sendBroadcast(Intent(ACTION_ANALYSIS_UPDATE).apply {
+                        setPackage(packageName)
+                        putExtra(EXTRA_ANALYSIS_MESSAGE, analysis.message)
+                        putExtra(EXTRA_MOTION_PERCENT, analysis.motionPercent)
+                        putExtra(EXTRA_CENTER_MOTION_PERCENT, analysis.centerMotionPercent)
+                    })
+                }
             } catch (_: Exception) {
                 // Um frame inválido é descartado; a captura continua.
             } finally {
@@ -148,6 +154,7 @@ class ScreenCaptureService : Service() {
 
     private fun stopCapture() {
         visualAnalyzer.reset()
+        lastAnalysisAt = 0L
         try { virtualDisplay?.release() } catch (_: Exception) {}
         virtualDisplay = null
         try { imageReader?.setOnImageAvailableListener(null, null) } catch (_: Exception) {}
