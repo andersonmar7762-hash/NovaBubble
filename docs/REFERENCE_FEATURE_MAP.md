@@ -8,7 +8,11 @@ Fonte pública consultada: https://www.asphaltlauncher.com/
 - Configuração inicial com três permissões/itens: exibir bolha sobre outros apps, manter execução e controle por acessibilidade.
 - Dock flutuante com Start/Stop, Rod, Settings e fechar.
 - Seleção de macro/jogo (a referência pública destaca Fisch).
-- Seleção da vara em modo automático ou manual.
+- Seleção da vara em modo automático (leitura do slot 1 da hotbar) ou manual, com confirmação do resultado e opção de perfil Default quando não há perfil próprio.
+- Opção de equipar automaticamente a vara que está no slot 1 quando ela ainda não está na mão.
+- Temporização de arremesso automática ou manual, com duração do toque e atraso de reinício configuráveis.
+- Regras de comportamento por raridade de peixe.
+- Recuperação quando a execução fica sem progresso por cerca de 10 segundos e retomada quando o usuário inicia manualmente ou no meio de uma fisgada.
 - Preferências independentes: auto shake, auto reel, auto cast, camera mode, auto equip rod, ignore minigames.
 - Regras por raridade e configuração de tempo de arremesso.
 - Captura de tela processada localmente no aparelho para localizar elementos de jogo.
@@ -21,7 +25,9 @@ Fonte pública consultada: https://www.asphaltlauncher.com/
 - [ ] Dock compacto com Start/Stop/Rod/Settings/fechar.
 - [ ] Fluxo de captura MediaProjection.
 - [ ] Pipeline local de visão computacional para localizar SHAKE e a área do minigame de pesca.
-- [ ] Perfis de vara e parâmetros por vara.
+- [ ] Perfis de vara e parâmetros por vara, incluindo perfil Default e confirmação da leitura do slot 1.
+- [ ] Temporização automática/manual do arremesso e ajuste de duração/atraso.
+- [ ] Regras configuráveis por raridade e recuperação de travamentos após período sem progresso.
 - [ ] Regras por raridade.
 - [ ] Recuperação de execução parada e limites de segurança.
 - [ ] Testes físicos no Redmi Note 13 / Android 15 / HyperOS 2.
