@@ -83,7 +83,7 @@ class MainActivity : Activity() {
                 toast("Informe X, Y e intervalo válidos.")
             } else {
                 val old = prefs.getString("steps", "").orEmpty()
-                val entry = "$" + "x,$" + "y,$" + "delay"
+                val entry = x.toString() + "," + y.toString() + "," + delay.toString()
                 prefs.edit().putString("steps", listOf(old, entry).filter { it.isNotBlank() }.joinToString(";")).apply()
                 refreshMacroList()
                 toast("Toque adicionado.")
