@@ -35,7 +35,7 @@ Fontes de referência:
 - [x] Editor básico de macros por coordenadas X/Y e intervalo.
 - [x] Dock compacto expansível com iniciar/parar/Vara/Configurações/Fechar; iniciar e parar controlam a macro cadastrada.
 - [x] Fluxo de captura MediaProjection com consentimento explícito; frames RGBA mantidos somente em memória local, sem gravação ou envio.
-- [ ] Pipeline local de visão computacional para localizar SHAKE e a área do minigame de pesca.
+- [x] Primeira camada local de análise visual: compara frames em baixa resolução e indica estabilidade/movimento geral ou central; ainda não reconhece SHAKE nem confirma minigame.
 - [ ] Leitura/identificação da vara e confirmação do resultado; perfil Default e perfis personalizados.
 - [ ] Temporização automática/manual do arremesso e ajuste de duração/atraso.
 - [ ] Regras configuráveis por raridade e recuperação de travamentos após período sem progresso.
