@@ -1,40 +1,61 @@
 # Referência de funcionalidades — Nova Bubble
 
-Este documento registra uma análise funcional baseada na descrição pública do Asphalt Launcher, sem copiar código, recursos proprietários, imagens ou ativos do aplicativo original.
+Este documento registra uma análise funcional baseada na descrição pública do Asphalt Launcher e na gravação de demonstração enviada pelo usuário. O Nova Bubble deve ser uma implementação independente, sem copiar código, recursos proprietários, imagens ou ativos do aplicativo original.
 
-Fonte pública consultada: https://www.asphaltlauncher.com/
+Fontes de referência:
+- https://www.asphaltlauncher.com/
+- Gravação de demonstração enviada nesta conversa (20/12/2026).
 
 ## Fluxo e interface de referência
 - Configuração inicial com três permissões/itens: exibir bolha sobre outros apps, manter execução e controle por acessibilidade.
-- Dock flutuante com Start/Stop, Rod, Settings e fechar.
+- Dock flutuante compacto, preso à lateral da tela, com controles de iniciar/parar, configurações e fechar.
+- Bolha/dock permanece visível durante o jogo e pode ser reposicionado.
 - Seleção de macro/jogo (a referência pública destaca Fisch).
 - Seleção da vara em modo automático (leitura do slot 1 da hotbar) ou manual, com confirmação do resultado e opção de perfil Default quando não há perfil próprio.
 - Opção de equipar automaticamente a vara que está no slot 1 quando ela ainda não está na mão.
 - Temporização de arremesso automática ou manual, com duração do toque e atraso de reinício configuráveis.
+- Preferências independentes: auto shake, auto reel, auto cast, camera mode, auto equip rod, ignore minigames.
 - Regras de comportamento por raridade de peixe.
 - Recuperação quando a execução fica sem progresso por cerca de 10 segundos e retomada quando o usuário inicia manualmente ou no meio de uma fisgada.
-- Preferências independentes: auto shake, auto reel, auto cast, camera mode, auto equip rod, ignore minigames.
-- Regras por raridade e configuração de tempo de arremesso.
 - Captura de tela processada localmente no aparelho para localizar elementos de jogo.
-- Diagnóstico local e opcional, sem upload automático de capturas.
+- Indicadores visuais discretos de estado, como detecção da vara, progresso de captura e estado do minigame.
+- Diagnóstico local e opcional, sem upload automático de capturas. A referência demonstra exportação voluntária de um arquivo de depuração para suporte.
+
+## Observações da gravação
+- A demonstração mostra a bolha sobre o jogo e um pequeno painel vertical de ações.
+- Durante o minigame, a automação acompanha visualmente a barra/área de pesca e a posição do indicador.
+- A interface apresenta mensagens curtas de estado, como vara detectada, captura concluída e opção para arremessar novamente.
+- O tutorial também mostra um indicador de sequência de capturas e um modo de manter a barra de pesca ativa em segundo plano.
+- O fluxo de suporte solicita que o usuário envie voluntariamente o arquivo de depuração; isso não deve virar telemetria automática no NovaBubble.
+- A gravação não permite confirmar detalhes internos do algoritmo nem todos os parâmetros; esses pontos não devem ser tratados como especificações exatas.
 
 ## Estado no Nova Bubble
-- [x] Serviço de sobreposição e bolha inicial.
+- [x] Serviço de sobreposição e bolha inicial arrastável.
 - [x] Serviço de Acessibilidade com reprodução de toques cadastrados manualmente.
 - [x] Preferências Fisch persistidas localmente (auto shake/reel/cast, câmera, equipar vara, ignorar minigames, detecção de vara, tempo manual).
+- [x] Editor básico de macros por coordenadas X/Y e intervalo.
 - [ ] Dock compacto com Start/Stop/Rod/Settings/fechar.
-- [ ] Fluxo de captura MediaProjection.
+- [ ] Fluxo de captura MediaProjection com consentimento explícito.
 - [ ] Pipeline local de visão computacional para localizar SHAKE e a área do minigame de pesca.
-- [ ] Perfis de vara e parâmetros por vara, incluindo perfil Default e confirmação da leitura do slot 1.
+- [ ] Leitura/identificação da vara e confirmação do resultado; perfil Default e perfis personalizados.
 - [ ] Temporização automática/manual do arremesso e ajuste de duração/atraso.
 - [ ] Regras configuráveis por raridade e recuperação de travamentos após período sem progresso.
-- [ ] Regras por raridade.
-- [ ] Recuperação de execução parada e limites de segurança.
+- [ ] Indicadores de estado e sequência de capturas.
+- [ ] Exportação manual de diagnóstico, sem envio automático de tela ou dados.
 - [ ] Testes físicos no Redmi Note 13 / Android 15 / HyperOS 2.
+
+## Ordem recomendada de implementação
+1. Melhorar a bolha atual para virar um dock compacto com ações reais e controles de parar sempre acessíveis.
+2. Implementar captura de tela por MediaProjection, com autorização do Android e processamento somente local.
+3. Criar uma camada de análise visual desacoplada da interface, primeiro com detecção e indicação visual, sem executar toques.
+4. Validar detecção em diferentes condições de brilho, escala e resolução; só depois conectar ações automáticas opcionais.
+5. Implementar perfis de vara, temporização, regras por raridade e recuperação com limites de segurança.
+6. Adicionar diagnóstico exportável apenas por ação explícita do usuário e testar no aparelho-alvo.
 
 ## Privacidade e segurança
 - Captura de tela, quando implementada, deverá permanecer no dispositivo.
 - Não solicitar login, credenciais Roblox ou dados de conta para o motor local.
 - Acessibilidade será opt-in, com explicação clara e controles de parar/fechar.
 - Não iniciar automação sem ação explícita do usuário.
-- As preferências atuais são apenas configuração: não indicam que os recursos automáticos já estejam implementados.
+- Preferências e opções visíveis não indicam que os recursos automáticos já estejam implementados.
+- O usuário deve poder interromper a automação imediatamente; incluir limites para evitar toques repetidos ou execução inesperada.
