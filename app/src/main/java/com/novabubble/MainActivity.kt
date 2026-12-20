@@ -32,8 +32,11 @@ class MainActivity : Activity() {
             val message = intent.getStringExtra(ScreenCaptureService.EXTRA_ANALYSIS_MESSAGE).orEmpty()
             val motion = intent.getIntExtra(ScreenCaptureService.EXTRA_MOTION_PERCENT, 0)
             val center = intent.getIntExtra(ScreenCaptureService.EXTRA_CENTER_MOTION_PERCENT, 0)
+            val bar = intent.getBooleanExtra(ScreenCaptureService.EXTRA_POSSIBLE_BAR, false)
+            val barWidth = intent.getIntExtra(ScreenCaptureService.EXTRA_BAR_WIDTH_PERCENT, 0)
+            val progressColor = intent.getIntExtra(ScreenCaptureService.EXTRA_PROGRESS_COLOR_PERCENT, 0)
             if (::captureStatus.isInitialized) {
-                captureStatus.text = "$message\\nMovimento geral: $motion% | centro: $center%"
+                captureStatus.text = "$message\\nMovimento geral: $motion% | centro: $center%\\nPossível barra: ${if (bar) "sim" else "não"} | largura candidata: $barWidth% | pixels verdes: $progressColor%"
             }
         }
     }
