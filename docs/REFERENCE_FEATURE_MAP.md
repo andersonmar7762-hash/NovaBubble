@@ -19,7 +19,6 @@ Fontes de referência:
 - Recuperação quando a execução fica sem progresso por cerca de 10 segundos e retomada quando o usuário inicia manualmente ou no meio de uma fisgada.
 - Captura de tela processada localmente no aparelho para localizar elementos de jogo.
 - Indicadores visuais discretos de estado, como detecção da vara, progresso de captura e estado do minigame.
-- Diagnóstico local e opcional, sem upload automático de capturas. A referência demonstra exportação voluntária de um arquivo de depuração para suporte.
 
 ## Observações da gravação
 - A demonstração mostra a bolha sobre o jogo e um pequeno painel vertical de ações.
@@ -34,14 +33,13 @@ Fontes de referência:
 - [x] Serviço de Acessibilidade com reprodução de toques cadastrados manualmente.
 - [x] Preferências Fisch persistidas localmente (auto shake/reel/cast, câmera, equipar vara, ignorar minigames, detecção de vara, tempo manual).
 - [x] Editor básico de macros por coordenadas X/Y e intervalo.
-- [ ] Dock compacto com Start/Stop/Rod/Settings/fechar.
+- [x] Dock compacto expansível com iniciar/parar/Vara/Configurações/Fechar; iniciar e parar controlam a macro cadastrada.
 - [ ] Fluxo de captura MediaProjection com consentimento explícito.
 - [ ] Pipeline local de visão computacional para localizar SHAKE e a área do minigame de pesca.
 - [ ] Leitura/identificação da vara e confirmação do resultado; perfil Default e perfis personalizados.
 - [ ] Temporização automática/manual do arremesso e ajuste de duração/atraso.
 - [ ] Regras configuráveis por raridade e recuperação de travamentos após período sem progresso.
 - [ ] Indicadores de estado e sequência de capturas.
-- [ ] Exportação manual de diagnóstico, sem envio automático de tela ou dados.
 - [ ] Testes físicos no Redmi Note 13 / Android 15 / HyperOS 2.
 
 ## Ordem recomendada de implementação
@@ -50,7 +48,7 @@ Fontes de referência:
 3. Criar uma camada de análise visual desacoplada da interface, primeiro com detecção e indicação visual, sem executar toques.
 4. Validar detecção em diferentes condições de brilho, escala e resolução; só depois conectar ações automáticas opcionais.
 5. Implementar perfis de vara, temporização, regras por raridade e recuperação com limites de segurança.
-6. Adicionar diagnóstico exportável apenas por ação explícita do usuário e testar no aparelho-alvo.
+6. Testar o dock e os controles no aparelho-alvo.
 
 ## Privacidade e segurança
 - Captura de tela, quando implementada, deverá permanecer no dispositivo.
